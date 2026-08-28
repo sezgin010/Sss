@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sezgin'i Ne Kadar Tanıyorsun? ❤️</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #190b24, #6b1d62, #101827);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 650px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.4);
+}
+
+h1 {
+  text-align: center;
+}
+
+#questionNumber {
+  text-align: center;
+  opacity: .8;
+}
+
+.question {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin: 25px 0;
+}
+
+.answers {
+  display: grid;
+  gap: 12px;
+}
+
+.answer {
+  border: none;
+  padding: 17px;
+  border-radius: 15px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.answer:hover {
+  transform: scale(1.02);
+}
+
+.correct {
+  background: #71e58a !important;
+}
+
+.wrong {
+  background: #ff7373 !important;
+}
+
+#message {
+  text-align: center;
+  font-size: 20px;
+  min-height: 30px;
+  margin: 18px;
+}
+
+#next,
+#restart {
+  display: block;
+  margin: 20px auto 0;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 15px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none;
+}
+
+.result {
+  text-align: center;
+}
+
+.score {
+  font-size: 50px;
+  font-weight: bold;
+  margin: 20px;
+}
+
+.heart {
+  position: fixed;
+  top: -30px;
+  animation: fall 5s linear infinite;
+  font-size: 25px;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div id="quiz">
+
+    <h1>Sezgin'i Ne Kadar Tanıyorsun? ❤️</h1>
+
+    <div id="questionNumber"></div>
+
+    <div class="question" id="question"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <div id="message"></div>
+
+    <button id="next" class="hidden">
+      Sonraki Soru ➜
+    </button>
+
+  </div>
+
+
+  <div id="result" class="result hidden">
+
+    <h1>🎉 Test Bitti! 🎉</h1>
+
+    <div class="score" id="score"></div>
+
+    <p id="resultText"></p>
+
+    <button id="restart">
+      🔄 Tekrar Oyna
+    </button>
+
+  </div>
+
+</div>
+
+
+<script>
+
+const questions = [
+
+  {
+    question: "Sezgin'in en sevdiği yemek ne?",
+    answers: [
+      "Ispanak",
+      "Pizza",
+      "Hamburger",
+      "Tavuk"
+    ],
+    correct: 0
+  },
+
+  {
+    question: "Sezgin kaç yaşında?",
+    answers: [
+      "17",
+      "18",
+      "15",
+      "20"
+    ],
+    correct: 1
+  },
+
+  {
+    question: "Sezgin'in en sevdiği oyun hangisi?",
+    answers: [
+      "FC 26",
+      "GTA 5",
+      "PUBG",
+      "Minecraft"
+    ],
+    correct: 2
+  },
+
+  {
+    question: "Sezgin'in en sevdiği futbolcu kim?",
+    answers: [
+      "Lionel Messi",
+      "Neymar",
+      "Mbappé",
+      "Cristiano Ronaldo"
+    ],
+    correct: 3
+  },
+
+  {
+    question: "Sezgin'in en sevdiği renk hangisi?",
+    answers: [
+      "Mavi",
+      "Siyah",
+      "Kırmızı",
+      "Yeşil"
+    ],
+    correct: 1
+  },
+
+  {
+    question: "Sezgin'in en sevdiği içecek ne?",
+    answers: [
+      "Coca-Cola",
+      "Fanta",
+      "Red Bull",
+      "Ayran"
+    ],
+    correct: 2
+  },
+
+  {
+    question: "Sezgin'in en sevdiği ülke neresi?",
+    answers: [
+      "İtalya",
+      "İspanya",
+      "Fransa",
+      "Almanya"
+    ],
+    correct: 1
+  },
+
+  {
+    question: "Sezgin'in en sevdiği futbol takımı hangisi?",
+    answers: [
+      "Fenerbahçe",
+      "Galatasaray",
+      "Beşiktaş",
+      "Trabzonspor"
+    ],
+    correct: 2
+  },
+
+  {
+    question: "Sezgin'in en sevdiği araba hangisi?",
+    answers: [
+      "Mercedes",
+      "BMW",
+      "Audi",
+      "Volkswagen"
+    ],
+    correct: 1
+  },
+
+  {
+    question: "Sezgin'in en sevdiği yer neresi?",
+    answers: [
+      "Beşiktaş",
+      "Kadıköy",
+      "Bakırköy",
+      "Arnavutköy"
+    ],
+    correct: 3
+  }
+
+];
+
+
+let currentQuestion = 0;
+let score = 0;
+
+
+/* SES SİSTEMİ */
+
+function playSound(type) {
+
+  const AudioContext =
+    window.AudioContext || window.webkitAudioContext;
+
+  const audio = new AudioContext();
+
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+
+  if (type === "correct") {
+
+    oscillator.frequency.setValueAtTime(
+      600,
+      audio.currentTime
+    );
+
+    oscillator.frequency.exponentialRampToValueAtTime(
+      900,
+      audio.currentTime + 0.15
+    );
+
+  } else {
+
+    oscillator.frequency.setValueAtTime(
+      250,
+      audio.currentTime
+    );
+
+    oscillator.frequency.exponentialRampToValueAtTime(
+      100,
+      audio.currentTime + 0.25
+    );
+
+  }
+
+
+  gain.gain.setValueAtTime(
+    0.2,
+    audio.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    0.01,
+    audio.currentTime + 0.3
+  );
+
+
+  oscillator.start();
+
+  oscillator.stop(
+    audio.currentTime + 0.3
+  );
+}
+
+
+/* SORUYU GÖSTER */
+
+function showQuestion() {
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("questionNumber")
+    .textContent =
+    `Soru ${currentQuestion + 1} / ${questions.length}`;
+
+  document.getElementById("question")
+    .textContent = q.question;
+
+  document.getElementById("message")
+    .textContent = "";
+
+  document.getElementById("next")
+    .classList.add("hidden");
+
+
+  const answers =
+    document.getElementById("answers");
+
+  answers.innerHTML = "";
+
+
+  q.answers.forEach((answer, index) => {
+
+    const button =
+      document.createElement("button");
+
+    button.className = "answer";
+
+    button.textContent = answer;
+
+    button.onclick = function() {
+
+      checkAnswer(index, button);
+
+    };
+
+    answers.appendChild(button);
+
+  });
+
+}
+
+
+/* CEVABI KONTROL ET */
+
+function checkAnswer(selected, button) {
+
+  const correct =
+    questions[currentQuestion].correct;
+
+  const allButtons =
+    document.querySelectorAll(".answer");
+
+
+  allButtons.forEach(b => {
+
+    b.disabled = true;
+
+  });
+
+
+  if (selected === correct) {
+
+    button.classList.add("correct");
+
+    document.getElementById("message")
+      .textContent = "✅ DOĞRU!";
+
+    score++;
+
+    playSound("correct");
+
+  } else {
+
+    button.classList.add("wrong");
+
+    allButtons[correct]
+      .classList.add("correct");
+
+    document.getElementById("message")
+      .textContent = "❌ YANLIŞ!";
+
+    playSound("wrong");
+
+  }
+
+
+  document.getElementById("next")
+    .classList.remove("hidden");
+
+}
+
+
+/* SONRAKİ SORU */
+
+document.getElementById("next")
+  .onclick = function() {
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+      showQuestion();
+
+    } else {
+
+      finishQuiz();
+
+    }
+
+  };
+
+
+/* TEST BİTİŞİ */
+
+function finishQuiz() {
+
+  document.getElementById("quiz")
+    .classList.add("hidden");
+
+  document.getElementById("result")
+    .classList.remove("hidden");
+
+
+  document.getElementById("score")
+    .textContent =
+    `${score} / ${questions.length}`;
+
+
+  if (score === 10) {
+
+    document.getElementById("resultText")
+      .textContent =
+      "Mükemmelsin! Sezgin'i gerçekten çok iyi tanıyorsun! ❤️";
+
+  } else if (score >= 7) {
+
+    document.getElementById("resultText")
+      .textContent =
+      "Çok iyi! ❤️";
+
+  } else {
+
+    document.getElementById("resultText")
+      .textContent =
+      "Biraz daha tanıman lazım 😄❤️";
+
+  }
+
+
+  /* FİNAL SESİ */
+
+  setTimeout(() => {
+
+    const message =
+      new SpeechSynthesisUtterance(
+        "Katıldığınız için teşekkür ederiz Gizem Hanım."
+      );
+
+    message.lang = "tr-TR";
+
+    message.rate = 0.9;
+
+    message.pitch = 1;
+
+    speechSynthesis.speak(message);
+
+  }, 700);
+
+}
+
+
+/* TEKRAR OYNA */
+
+document.getElementById("restart")
+  .onclick = function() {
+
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("result")
+      .classList.add("hidden");
+
+    document.getElementById("quiz")
+      .classList.remove("hidden");
+
+    showQuestion();
+
+  };
+
+
+/* KALPLER */
+
+for (let i = 0; i < 20; i++) {
+
+  const heart =
+    document.createElement("div");
+
+  heart.className = "heart";
+
+  heart.textContent = "♡";
+
+  heart.style.left =
+    Math.random() * 100 + "%";
+
+  heart.style.animationDelay =
+    Math.random() * 5 + "s";
+
+  document.body.appendChild(heart);
+
+}
+
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
